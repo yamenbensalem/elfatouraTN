@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+> **Commun** (rules `socle-*`, skills et agents communs, `stack/`, `LESSONS.md`, décisions transverses) : `../Claude_Agents/`, chargé automatiquement (décision 0003). Ce projet ne contient que son spécifique ; ici, `stack/…` désigne `../Claude_Agents/stack/…`.
+
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Repository shape
