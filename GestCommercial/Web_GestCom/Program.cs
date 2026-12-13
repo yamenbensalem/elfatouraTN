@@ -14,6 +14,9 @@ var builder = WebApplication.CreateBuilder(args);
 // AddGestComServices's own doc comment for what's shared vs. host-specific.
 builder.Services.AddGestComServices(builder.Configuration.GetConnectionString("DefaultConnection"));
 
+// X-Forwarded-For / X-Forwarded-Proto de nginx-proxy — voir Auth/ProxyDeConfiance.cs.
+builder.Services.AddProxyDeConfiance();
+
 // Cookie Authentication
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
@@ -28,6 +31,11 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         options.AccessDeniedPath = "/compte/acces-refuse";
         options.ExpireTimeSpan  = TimeSpan.FromHours(8);
         options.SlidingExpiration = true;
+        // Hors développement, le cookie de session ne part jamais en clair, même si le proxy
+        // oubliait X-Forwarded-Proto. En développement (profil http) il suit le schéma de la requête.
+        options.Cookie.SecurePolicy = builder.Environment.IsDevelopment()
+            ? CookieSecurePolicy.SameAsRequest
+            : CookieSecurePolicy.Always;
         options.Events = new CookieAuthenticationEvents
         {
             OnValidatePrincipal = async context =>
@@ -1009,6 +1017,9 @@ using (var scope = app.Services.CreateScope())
     var roleSyncService = scope.ServiceProvider.GetRequiredService<IUtilisateurService>();
     roleSyncService.SynchronizeLegacyRolesAsync().GetAwaiter().GetResult();
 }
+
+// Doit rester le premier middleware : tout ce qui suit lit le schéma et l'adresse du visiteur.
+app.UseForwardedHeaders();
 
 if (!app.Environment.IsDevelopment())
 {
