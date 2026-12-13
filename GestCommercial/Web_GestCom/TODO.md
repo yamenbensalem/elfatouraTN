@@ -938,6 +938,11 @@ Fonctionnalités restantes à implémenter, classées par priorité.
       contourne en changeant l'en-tête (la protection par login, elle, tient). Le corriger sans connaître la
       chaîne de proxys réelle (nginx-proxy seul ? Cloudflare devant ?) pourrait verrouiller tout le monde
       derrière une seule IP.
+      **Corrigé le 2026-12-13** (nginx-proxy seul, pas de CDN) : `UseForwardedHeaders` (réseaux privés,
+      `ForwardLimit = 1`), les deux pages lisent `HttpContext.AdresseVisiteur()`, cookie de session
+      `Secure` hors développement. **À déployer avec le vhost** qui transmet `X-Forwarded-For` et
+      `X-Forwarded-Proto` : sans lui, l'en-tête du visiteur arrive tel quel (falsifiable) et, à défaut,
+      tous les visiteurs partagent l'adresse de nginx-proxy.
       Tests : 14 nouveaux (page, limiteur, service). Web 537/537, Desktop 56/56. Vérifié dans le navigateur :
       envoi instantané refusé, champ piège → fausse réussite sans enregistrement, visiteur normal enregistré,
       second envoi identique refusé.

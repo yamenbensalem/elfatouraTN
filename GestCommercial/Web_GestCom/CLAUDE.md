@@ -268,8 +268,13 @@ the prospect and `AdminNotificationEmail` on each new request.
   expired or < 3 s time token (`Input.FormToken`), more than 8 posts/hour per IP, then a same
   email + plan request within 24 h. `AbonnementService.NotifyNewDemandeAsync` HTML-encodes every visitor
   value and sends no automatic email beyond 20 requests/hour. Keep all of it when editing the form; any
-  new anonymous form needs the same. The client IP is the **last** `X-Forwarded-For` hop — never the
-  first, which the caller controls.
+  new anonymous form needs the same. The client IP comes from `HttpContext.AdresseVisiteur()`.
+- **Behind nginx-proxy the app is called over plain HTTP** — `Auth/ProxyDeConfiance.cs` +
+  `UseForwardedHeaders` (first middleware) read `X-Forwarded-Proto` / `X-Forwarded-For`, only from
+  private networks and for one hop. Never parse `X-Forwarded-For` in a page: use
+  `HttpContext.AdresseVisiteur()`. This needs the vhost to *send* those headers: any `proxy_set_header`
+  in `vhost.d` drops all of nginx-proxy's own. Outside Development the session cookie is always
+  `Secure`, so the app cannot be served over plain HTTP (except `localhost`).
 - **A `<script>` tag written inside a `.razor` component's markup never executes** — Blazor Server
   inserts DOM via its own diffing, not `innerHTML`/`appendChild`, and browsers don't run scripts
   inserted that way. Put JS in a real `wwwroot/js/*.js` file referenced by `<script src="...">` in

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.Extensions.Logging;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using Web_GestCom.Auth;
 using Web_GestCom.Services;
 
 namespace Web_GestCom.Pages.Compte;
@@ -36,7 +37,7 @@ public class ConnexionModel(
 
         var nowUtc = DateTimeOffset.UtcNow;
         var login = (Input.Login ?? string.Empty).Trim();
-        var ipAddress = ResolveClientIpAddress();
+        var ipAddress = HttpContext.AdresseVisiteur();
 
         var preCheck = loginProtectionService.Evaluate(login, ipAddress, nowUtc);
         if (preCheck.IsBlocked)
@@ -137,19 +138,6 @@ public class ConnexionModel(
 
         var retryAfterMinutes = (int)Math.Ceiling(retryAfterSeconds / 60.0);
         return $"Trop de tentatives de connexion. Reessayez dans {retryAfterMinutes} minute(s).";
-    }
-
-    private string ResolveClientIpAddress()
-    {
-        var forwardedFor = Request.Headers["X-Forwarded-For"].FirstOrDefault();
-        if (!string.IsNullOrWhiteSpace(forwardedFor))
-        {
-            var firstHop = forwardedFor.Split(',')[0].Trim();
-            if (!string.IsNullOrWhiteSpace(firstHop))
-                return firstHop;
-        }
-
-        return HttpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
     }
 
     public class InputModel

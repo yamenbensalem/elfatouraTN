@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Web_GestCom.Auth;
 using Web_GestCom.Data.Models;
 using Web_GestCom.Services;
 
@@ -85,7 +86,7 @@ public class DemandeAbonnementModel(
             return Page();
         }
 
-        var ip = ClientIp();
+        var ip = HttpContext.AdresseVisiteur();
 
         // Champ piège : invisible pour un humain, rempli par les robots qui complètent tous les champs.
         // On répond comme si tout s'était bien passé (le robot n'apprend rien) mais rien n'est enregistré
@@ -167,22 +168,6 @@ public class DemandeAbonnementModel(
         {
             return null;
         }
-    }
-
-    /// <summary>
-    /// Dernier saut de X-Forwarded-For : c'est celui ajouté par le proxy de confiance (nginx-proxy). Le
-    /// premier saut est fourni par le client et donc falsifiable à volonté — le prendre permettrait de
-    /// contourner le plafond par IP en changeant simplement l'en-tête à chaque requête.
-    /// </summary>
-    private string ClientIp()
-    {
-        var forwardedFor = Request.Headers["X-Forwarded-For"].FirstOrDefault();
-        if (!string.IsNullOrWhiteSpace(forwardedFor))
-        {
-            var dernier = forwardedFor.Split(',')[^1].Trim();
-            if (dernier.Length > 0) return dernier;
-        }
-        return HttpContext.Connection.RemoteIpAddress?.ToString() ?? "inconnue";
     }
 
     public class InputModel

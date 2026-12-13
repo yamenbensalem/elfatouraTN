@@ -9,6 +9,7 @@ using Moq;
 using Web_GestCom.Data.Models;
 using Web_GestCom.Pages.Compte;
 using Web_GestCom.Services;
+using Web_GestCom.Tests.Auth;
 using Xunit;
 
 namespace Web_GestCom.Tests.Pages;
@@ -282,11 +283,11 @@ public class DemandeAbonnementModelTests
         for (var i = 0; i < DemandeAbonnementModel.MaxEnvoisParIpParHeure; i++)
         {
             var m = CreateModel(antiforgeryValid: true, out _, limiter);
-            m.HttpContext.Request.Headers["X-Forwarded-For"] = $"10.0.0.{i}, 203.0.113.7";
+            await ProxyDeConfianceTests.AppliquerAsync(m.HttpContext, "172.18.0.3", $"10.0.0.{i}, 203.0.113.7");
             await m.OnPostAsync();
         }
         var model = CreateModel(antiforgeryValid: true, out var abonnementService, limiter);
-        model.HttpContext.Request.Headers["X-Forwarded-For"] = "10.9.9.9, 203.0.113.7";
+        await ProxyDeConfianceTests.AppliquerAsync(model.HttpContext, "172.18.0.3", "10.9.9.9, 203.0.113.7");
 
         // Act
         await model.OnPostAsync();
