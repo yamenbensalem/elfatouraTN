@@ -375,8 +375,12 @@ function Inject-VhostOverride {
     Invoke-Docker "docker cp $remoteTmp ${proxyContainer}:/etc/nginx/vhost.d/$AppDomain" -IgnoreError
     Invoke-RemoteCommand "rm -f $remoteTmp"
 
-    # Reload nginx to pick up the new config without dropping connections
-    Invoke-Docker "docker kill --signal=HUP $proxyContainer" -IgnoreError
+    # Test the config, then reload gracefully (never docker kill: it restarts the proxy for every site)
+    Invoke-Docker "docker exec $proxyContainer sh -c 'nginx -t && nginx -s reload'"
+    if ($LASTEXITCODE -ne 0) {
+        Write-Status "nginx -t ou reload en échec : vérifier /etc/nginx/vhost.d/$AppDomain" "Error"
+        exit 1
+    }
     Write-Status "vhost override injected — nginx reloaded" "Success"
 }
 
