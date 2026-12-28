@@ -184,14 +184,26 @@ Rebuilde l'image, la transfère et redémarre le container.
 Le fichier `vhost.d/gestioncom.tijaraflow.fr` configure nginx-proxy pour les circuits Blazor :
 
 ```nginx
+proxy_http_version 1.1;
 proxy_set_header Upgrade $http_upgrade;
-proxy_set_header Connection $connection_upgrade;
+proxy_set_header Connection "upgrade";
+proxy_buffering off;
+proxy_set_header Host $host;
+proxy_set_header X-Real-IP $remote_addr;
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+proxy_set_header X-Forwarded-Host $host;
+proxy_set_header X-Forwarded-Proto $scheme;
+proxy_set_header Proxy "";
 proxy_read_timeout  3600s;
 proxy_send_timeout  3600s;
 client_max_body_size 10m;
 ```
 
 Sans cet override, les connexions SignalR tombent après ~60s (timeout nginx par défaut).
+
+Les en-têtes `Host` et `X-Forwarded-*` sont obligatoires ici : dès qu'un `proxy_set_header` figure
+dans `vhost.d`, nginx abandonne tous ceux de nginx-proxy. Sans eux, les limites par IP (connexion,
+`/demande-abonnement`) s'appliquent à tous les visiteurs à la fois ou se contournent.
 
 ### Base de données
 

@@ -16,6 +16,16 @@ proxy_set_header Upgrade $http_upgrade;
 proxy_set_header Connection "upgrade";
 proxy_buffering off;
 
+# Dès qu'un proxy_set_header figure ici, nginx abandonne TOUS ceux de nginx-proxy : il faut les
+# répéter. Sans eux, l'application (Auth/ProxyDeConfiance.cs) voit tous les visiteurs avec l'adresse
+# du proxy, ou croit les X-Forwarded-* envoyés par le visiteur.
+proxy_set_header Host $host;
+proxy_set_header X-Real-IP $remote_addr;
+proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+proxy_set_header X-Forwarded-Host $host;
+proxy_set_header X-Forwarded-Proto $scheme;
+proxy_set_header Proxy "";
+
 # Timeouts longs pour les circuits Blazor Server
 proxy_read_timeout  3600s;
 proxy_send_timeout  3600s;
