@@ -190,8 +190,7 @@ proxy_set_header Connection "upgrade";
 proxy_buffering off;
 proxy_set_header Host $host;
 proxy_set_header X-Real-IP $remote_addr;
-proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-proxy_set_header X-Forwarded-Host $host;
+proxy_set_header X-Forwarded-For $remote_addr;
 proxy_set_header X-Forwarded-Proto $scheme;
 proxy_set_header Proxy "";
 proxy_read_timeout  3600s;
@@ -204,6 +203,9 @@ Sans cet override, les connexions SignalR tombent après ~60s (timeout nginx par
 Les en-têtes `Host` et `X-Forwarded-*` sont obligatoires ici : dès qu'un `proxy_set_header` figure
 dans `vhost.d`, nginx abandonne tous ceux de nginx-proxy. Sans eux, les limites par IP (connexion,
 `/demande-abonnement`) s'appliquent à tous les visiteurs à la fois ou se contournent.
+
+`X-Forwarded-For` vaut `$remote_addr` et non `$proxy_add_x_forwarded_for` : aucun CDN n'est placé
+devant, et une adresse envoyée par le visiteur ne doit jamais atteindre l'application.
 
 ### Base de données
 
